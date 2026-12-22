@@ -56,6 +56,11 @@ select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
 dl{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 18px;margin:16px 0}dt{color:var(--mut)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .ok{max-width:820px}.ok>*+*{margin-top:18px}
 .bt{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--red);color:var(--redink);font-weight:600;text-decoration:none}.item .bt{min-height:44px;font-size:15px;padding:6px 14px}.gros{font-size:20px;line-height:1.4}
+button.cat{border-color:var(--u);color:var(--u)}button.cat.go{background:var(--t);border-color:var(--t);color:#fff}
+.liste>li.gf{border:0;padding:5px 0}.gf summary{list-style:none;gap:14px;color:var(--ink);font-size:19px;line-height:1.3;padding:10px 14px;border-radius:10px;background:var(--soft)}.gf summary::-webkit-details-marker{display:none}
+.gf i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--t);color:#fff;font-style:normal;font-weight:700}
+.gf.pr summary{background:var(--t);color:#fff;font-size:21px;padding-block:14px}.gf.pr i{background:#fff;color:var(--t)}.gf details>p{padding:12px 14px 4px}.alerte{color:var(--redink)}
+.coch label{display:flex;gap:16px;align-items:center;cursor:pointer}.coch li{padding:10px 0}.coch input{-webkit-appearance:none;appearance:none;flex:none;width:32px;height:32px;min-height:0;padding:0;border:2px solid var(--mut);border-radius:8px;background:var(--bg)}.coch input:checked{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center/24px no-repeat;border-color:var(--red)}.barre{position:sticky;bottom:0;background:var(--bg);padding:12px 0}button:disabled{opacity:.5}
 .liste{list-style:none;margin:18px 0;padding:0}.liste>li{border-top:1px solid var(--line);padding:14px 0}
 .liste b{font-size:18px}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start}
@@ -71,8 +76,8 @@ nav{margin-bottom:20px}nav button[aria-pressed=true]{background:var(--red);borde
 <footer class="pied" id="pied"><div class="in row" style="justify-content:space-between"><span class="mut">Accueil : vendredi et samedi, 10 h à 12 h, hors vacances scolaires. Téléphone : 03 44 22 41 53</span></div></footer>
 <div id="avis" role="status" hidden></div>
 <script src="jspdf.umd.min.js"></script>
-<script>window.VERSION="20261222152629"</script>
-<script src="local.js?20261222152629"></script>
+<script>window.VERSION="20261222152921"</script>
+<script src="local.js?20261222152921"></script>
 <script>
 {
 const $=i=>document.getElementById(i),vue=$('vue');
@@ -112,7 +117,7 @@ const T={
   {k:'nom',l:'Demandée par (nom et prénom)',r:1},{k:'tel',l:'Téléphone',t:'tel'},
   {k:'montant',l:'Offrande en euros',t:'nombre',d:'18',r:1},
   {k:'regle',l:'Règlement',t:'ch',o:['Espèces','Chèque','Carte','À régler'],r:1,w:1}]},
- certificat:{n:'Certificat de baptême',s:'Le certificat, ou une demande à vérifier',doc:'Demande de certificat de baptême',f:[
+ certificat:{n:'Certificat de baptême',s:'À demander au diocèse, sauf exception',doc:'Demande de certificat de baptême',f:[
   {k:'mode',l:'Que faut-il imprimer ?',t:'ch',o:['Certificat à remettre','Demande à vérifier'],r:1,w:1},
   {k:'motif',l:'Pour quel motif ?',t:'ch',o:['Mariage','Parrain ou marraine','Première communion','Confirmation','École','Autre'],r:1,w:1},
   {k:'i1',t:'note',w:1,l:'Recopiez l’acte exactement comme il est écrit dans le registre. Le prêtre signe ensuite et met le sceau.',si:ct},
@@ -161,7 +166,7 @@ const T={
  recu:{n:'Reçu de paiement',s:'Baptême, mariage, catéchisme, don',doc:'Reçu',f:[
   {k:'objet',l:'Pour quoi ?',t:'sel',o:[...Object.keys(PAR),'Don à la paroisse','Autre'],r:1},{k:'montant',l:'Montant en euros',t:'nombre',r:1},
   {k:'nom',l:'Reçu de (nom et prénom)',r:1,w:1},{k:'regle',l:'Règlement',t:'ch',o:['Espèces','Chèque','Carte'],r:1,w:1},{k:'msg',l:'Précision'}]}};
-const ORDRE=['messe','certificat','kt','rdv','recu'];
+const ORDRE=['messe','certificat','rdv','recu'];
 
 // état
 let S={vue:'accueil',type:null,v:{},id:null,cree:0},db=null,dl=null,prets=false,dem=[],ms=[],onglet='demandes',filtre='afaire',cherche='',ouverts=new Set(),conf=null,tAvis,bouge=Date.now();
@@ -192,10 +197,12 @@ const titreDe=(t,v)=>t==='messe'?v.pour:t==='certificat'?v.nom+' '+v.nomn:t==='m
 function va(o){S={...S,...o};conf=null;rendre();scrollTo(0,0)}
 function rendre(){const h=S.vue==='accueil';$('tete').className=h?'':'mini';$('retour').hidden=h;$('pied').hidden=!h;
  $('titre').textContent=h?'Accueil paroissial':S.vue==='bureau'?'Demandes reçues':S.vue==='carnet'?'Carnet des messages':S.vue==='guide'?'Guide de l’accueil':S.vue==='feuille'?'Feuille du dimanche':S.vue==='horaires'?'Horaires des messes':S.vue==='deces'?'En cas de décès':T[S.type].n;
- ({accueil:vAccueil,form:vForm,fin:vFin,horaires:vHoraires,feuille:vFeuille,guide:vGuide,carnet:vCarnet,deces:vDeces,bureau:vBureau})[S.vue]()}
+ ({accueil:vAccueil,form:vForm,fin:vFin,horaires:vHoraires,feuille:vFeuille,guide:vGuide,carnet:vCarnet,certif:vCertif,deces:vDeces,bureau:vBureau})[S.vue]()}
 const tuile=(k,n,s,c='')=>`<button class="${c}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${esc(n)}<small>${esc(s)}</small></span></button>`;
-function vAccueil(){vue.innerHTML='<div class="tuiles">'+ORDRE.map((k,i)=>tuile(k,T[k].n,T[k].s,i<2?'p':i<4?'d':'')).join('')+tuile('horaires','Horaires des messes','Les voir et les imprimer')+tuile('deces','En cas de décès','Fiche pour la famille')+tuile('carnet','Carnet des messages','Noter un appel ou un passage pour le Père','d')+tuile('guide','Guide de l’accueil','Chercher la réponse à une question','d')+tuile('feuille','Feuille du dimanche','La liste des intentions à imprimer','d')+tuile('bureau','Demandes reçues','Suivre, corriger, réimprimer','d')+'</div>';
- vue.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;T[k]?va({vue:'form',type:k,v:{},id:null,cree:0}):va({vue:k})})}
+function vAccueil(){vue.innerHTML='<div class="tuiles">'+ORDRE.map((k,i)=>tuile(k,T[k].n,T[k].s,i<2?'p':'d')).join('')+tuile('horaires','Horaires des messes','Choisir et imprimer','d')+tuile('deces','En cas de décès','Fiche pour la famille','d')+tuile('carnet','Carnet des messages','Noter un appel ou un passage pour le Père','d')+tuile('guide','Guide de l’accueil','Chercher la réponse à une question','d')+tuile('feuille','Feuille du dimanche','La liste des intentions à imprimer','d')+tuile('bureau','Demandes reçues','Suivre, corriger, réimprimer','d')+'</div>';
+ vue.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;T[k]?va({vue:k==='certificat'?'certif':'form',type:k,v:{},id:null,cree:0}):va({vue:k})})}
+function vCertif(){vue.innerHTML=`<div class="ok"><h2>En règle générale, le certificat se demande au diocèse</h2><p class="note" style="font-size:20px">Diocèse de Beauvais<br><b>101 rue de la Madeleine, 60000 Beauvais</b><br>Site internet : <b>oise.catholique.fr</b></p><button class="go big" id="z1">Imprimer cette adresse pour la personne</button><h3 style="margin-top:34px">Autres cas</h3><div class="row"><button class="big" id="z2">Noter une demande à vérifier</button><button class="big" id="z3">Exception : établir un certificat ici</button></div><p class="mut">Un certificat n’est établi ici qu’exceptionnellement, avec l’accord du Père Mickaël.</p></div>`;
+ $('z1').onclick=pdfDiocese;$('z2').onclick=()=>va({vue:'form',v:{mode:'Demande à vérifier'}});$('z3').onclick=()=>va({vue:'form',v:{mode:'Certificat à remettre'}})}
 function champ(f){const v=S.v[f.k]??f.d??'',id='c_'+f.k,rq=f.r?'':' <span class="mut" style="font-weight:400">(facultatif)</span>',c=`class="f${f.w?' l':''}" data-k="${f.k}"`,e=`<span class="err" id="e_${f.k}" hidden></span>`;
  if(f.t==='note')return`<div ${c}><p class="note">${esc(f.l)}</p></div>`;
  if(f.t==='ch')return`<fieldset ${c}><legend>${esc(f.l)}${rq}</legend><div class="ch">${f.o.map((o,i)=>`<label><input type="radio" name="${f.k}" id="${id}_${i}" value="${esc(o)}"${v===o?' checked':''}>${esc(o)}</label>`).join('')}</div>${e}</fieldset>`;
@@ -233,9 +240,18 @@ function etatGarde(){const e=$('garde');if(!e)return;e.textContent=S.garde==='co
 function vFin(){vue.innerHTML=`<div class="ok"><h2>C’est prêt</h2><p id="garde" class="note"></p><div class="row"><button class="go big" id="imp">Imprimer</button>${agenda(S)}<button class="big" id="corr">Corriger</button><button class="big" id="finir">Terminer</button></div>${S.type==='messe'?'<button id="encore">Ajouter une autre intention pour la même personne</button>':''}<dl>${lignes(S.type,S.v).map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl></div>`;
  etatGarde();$('imp').onclick=()=>imprimer({type:S.type,v:S.v,cree:S.cree});$('corr').onclick=()=>va({vue:'form'});$('finir').onclick=sortir;
  if($('encore'))$('encore').onclick=()=>va({vue:'form',id:null,v:{nom:S.v.nom,tel:S.v.tel,regle:S.v.regle,montant:S.v.montant}})}
-const prochaines=()=>{const l=new Date();l.setDate(l.getDate()+42);return messes().filter(m=>m.date<=iso(l))};
-const sansMesse=()=>{const a=PUBLIE.sans.filter(x=>x>=iso(new Date())&&!messes().some(m=>m.date===x)).map(x=>'le '+jour(x,false));return a.length?'Pas de messe '+a.join(', ni ')+'. ':''};
-function vHoraires(){vue.innerHTML=`<div class="ok"><div class="row"><button class="go big" id="ih">Imprimer les horaires</button></div><ul class="liste">${prochaines().map(m=>`<li><b>${esc(maj(jour(m.date,false)))} à ${esc(hh(m.heure))}</b><br>${esc(m.lieu)}${m.titre?', '+esc(m.titre):''}</li>`).join('')}</ul><p class="note">${esc(sansMesse())}Le samedi à 18 h 30, la messe est célébrée dans l’un des villages. Le calendrier est sur paroissedemeru.com.</p></div>`;$('ih').onclick=pdfHoraires}
+let hJours=31,hMode='we',hSel=null;
+const finH=()=>{const l=new Date();l.setDate(l.getDate()+hJours);return iso(l)};
+const prochaines=()=>messes().filter(m=>m.date<=finH());
+const feteOuWe=m=>{const[a,b,c]=m.date.split('-').map(Number),j=new Date(a,b-1,c).getDay();return j===0||j===6||!!m.titre||/12-2[45]$/.test(m.date)};
+const choisies=()=>prochaines().filter(m=>hSel?hSel.has(m.id):hMode==='tout'||feteOuWe(m));
+const sansMesse=()=>{const a=PUBLIE.sans.filter(x=>x>=iso(new Date())&&x<=finH()&&!messes().some(m=>m.date===x)).map(x=>'le '+jour(x,false));return a.length?'Pas de messe '+a.join(', ni ')+'. ':''};
+function vHoraires(){const P=prochaines(),ok=new Set(choisies().map(m=>m.id)),b=(k,v,l,on)=>`<button data-${k}="${v}" class="${on?'go':''}" aria-pressed="${on}">${l}</button>`;
+ vue.innerHTML=`<div class="ok"><div><h3>Quelle période ?</h3><div class="ch" style="margin-top:8px">${[[7,'7 jours'],[14,'2 semaines'],[31,'Un mois'],[42,'6 semaines']].map(x=>b('j',x[0],x[1],hJours===x[0])).join('')}</div></div><div><h3>Quelles messes ?</h3><div class="ch" style="margin-top:8px">${b('m','we','Week-ends et fêtes',!hSel&&hMode==='we')}${b('m','tout','Toutes',!hSel&&hMode==='tout')}${b('m','rien','Tout décocher',false)}</div></div><p class="mut">Touchez une ligne pour la cocher ou la décocher.</p><ul class="liste coch">${P.map(m=>`<li><label><input type="checkbox" id="h_${esc(m.id)}" value="${esc(m.id)}"${ok.has(m.id)?' checked':''}><span><b>${esc(maj(jour(m.date,false)))} à ${esc(hh(m.heure))}</b><br>${esc(m.lieu)}${m.titre?', '+esc(m.titre):''}</span></label></li>`).join('')}</ul><div class="barre"><button class="go big" id="ih"></button></div></div>`;
+ const n=()=>{const k=choisies().length;$('ih').textContent=k?`Imprimer ${k} messe${k>1?'s':''}`:'Cochez au moins une messe';$('ih').disabled=!k};n();
+ vue.querySelectorAll('[data-j]').forEach(x=>x.onclick=()=>{hJours=+x.dataset.j;hSel=null;vHoraires()});
+ vue.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{if(x.dataset.m==='rien')hSel=new Set();else{hSel=null;hMode=x.dataset.m}vHoraires()});
+ vue.querySelectorAll('.coch input').forEach(x=>x.onchange=()=>{hSel=new Set([...vue.querySelectorAll('.coch input:checked')].map(c=>c.value));vue.querySelectorAll('[data-m]').forEach(c=>{c.className='';c.setAttribute('aria-pressed',false)});n()});$('ih').onclick=pdfHoraires}
 const DECES=['Contactez d’abord une entreprise de pompes funèbres de votre choix.','Dites-lui que vous souhaitez une célébration à l’église. Elle prend contact avec notre équipe paroissiale pour fixer le jour et l’heure.','Notre équipe vous accompagne ensuite pour préparer la célébration.'];
 function vDeces(){vue.innerHTML=`<div class="ok"><h2>La famille peut suivre ces trois étapes</h2><ol style="font-size:20px;padding-left:1.3em">${DECES.map(x=>`<li style="margin-bottom:12px">${esc(x)}</li>`).join('')}</ol><p class="note">Équipe des funérailles<br><b style="font-size:34px;line-height:1.3">07 52 06 49 16</b></p><button class="go big" id="id">Imprimer cette fiche</button></div>`;$('id').onclick=pdfDeces}
 
@@ -250,12 +266,15 @@ const GUIDE=[
 ['b3','Baptême','Mon enfant a entre 4 et 6 ans, que faire ?','Il commence l’éveil à la foi. Il faut au moins 8 mois d’éveil à la foi avant la célébration. À Méru, le baptême a lieu aux dates fixées par la paroisse : la famille ne choisit pas la date elle-même.'],
 ['b4','Baptême','Peut-on baptiser un petit frère ou une petite sœur le même jour ?','Oui. Un bébé de la même famille peut être baptisé lors de la même célébration que son aîné de l’éveil à la foi.'],
 ['b5','Baptême','Et si la famille dépend de Chambly ?','À Chambly, l’organisation est différente : c’est l’accueil paroissial de Chambly qui fixe la date et fait remplir la fiche d’inscription.'],
+['b9','Baptême','La famille habite notre paroisse mais veut un baptême ailleurs','La famille doit nous demander une autorisation de baptême à l’extérieur.\n\nMême si le baptême n’a pas lieu chez nous, la préparation au baptême reste obligatoire.\n\nQuestion à toujours poser : où faites-vous la préparation au baptême ?'],
+['b10','Baptême','La famille habite ailleurs mais veut un baptême chez nous','Le curé de la paroisse où elle habite doit nous donner son autorisation.\n\nLa préparation au baptême est obligatoire.\n\nQuestion à toujours poser : où faites-vous la préparation au baptême ?'],
 ['b6','Baptême','Quelle offrande pour un baptême ?','L’offrande est de 100 €.'],
 ['b7','Baptême','Comment baptiser un enfant de plus de 7 ans, un jeune ou un adulte ?',''],
 ['b8','Baptême','Qui peut être parrain ou marraine ?',''],
-['c1','Certificats','Comment obtenir un certificat de baptême ?','Il est délivré par la paroisse du baptême. Si le baptême a eu lieu dans l’un de nos dix clochers, ouvrez « Certificat de baptême ». Le prêtre signe et met le sceau.'],
+['c1','Certificats','Comment obtenir un certificat de baptême ?','La demande se fait normalement auprès du diocèse, et non chez nous :\n\nDiocèse de Beauvais\n101 rue de la Madeleine, 60000 Beauvais\nSite internet : oise.catholique.fr\n\nOuvrez « Certificat de baptême » pour imprimer cette adresse et la remettre à la personne.'],
+['c1b','Certificats','Peut-on délivrer un certificat à l’accueil ?','Attention : seulement à titre exceptionnel, avec l’accord du Père Mickaël.\n\nDans ce cas, recopiez l’acte du registre dans « Certificat de baptême ». Le prêtre signe et met le sceau.'],
 ['c2','Certificats','Le certificat est demandé pour un mariage','Il ne se remet pas aux fiancés. Il s’envoie directement au prêtre qui prépare le mariage, et doit dater de moins de six mois le jour du mariage.'],
-['c3','Certificats','Le baptême n’a pas eu lieu chez nous','Orientez la personne vers la paroisse ou le diocèse du baptême. Vous pouvez imprimer une « Demande à vérifier » pour garder les renseignements.'],
+['c3','Certificats','Certificat pour une personne baptisée dans un autre diocèse','Orientez la personne vers le diocèse où elle a été baptisée. Vous pouvez imprimer une « Demande à vérifier » pour garder les renseignements.'],
 ['m1','Mariage','Mariage : que faire quand un couple se présente ?','Suivez les étapes dans l’ordre :\n\n1. Vérifier la fiche d’inscription.\n2. Remettre la feuille avec le QR code Enoria (inscription obligatoire).\n3. Fixer la date du mariage.\n4. Prendre un rendez-vous avec le prêtre.\n5. Inscrire le couple à une session de préparation, A ou B.\n6. Remettre les documents et noter le téléphone.\n\nImportant : le couple doit repartir avec la date de son mariage confirmée.'],
 ['m1a','Mariage','Mariage, étape 1 : vérifier la fiche d’inscription','Regardez si la fiche du couple est dans la bannette.\n\nLa fiche est présente : on poursuit la demande.\nLa fiche n’est pas présente : on la remplit à la main avec le couple.\n\nDans tous les cas, rappelez que l’inscription sur Enoria est obligatoire.'],
 ['m1b','Mariage','Mariage, étape 2 : inscription obligatoire sur Enoria','Remettez au couple la feuille avec le QR code.\nS’il n’est pas encore inscrit, demandez-lui de scanner le QR code pour s’inscrire sur Enoria.'],
@@ -270,6 +289,7 @@ const GUIDE=[
 ['f2','Funérailles','Quelle offrande pour des funérailles ?',''],
 ['i1','Intentions de messe','Quel est le prix d’une intention de messe ?','L’offrande est de 18 € par intention. Une personne peut en demander plusieurs.'],
 ['i2','Intentions de messe','Pour qui peut-on demander une messe ?','Pour un défunt, pour une personne vivante ou pour une autre intention.'],
+['k0','Catéchisme','Comment inscrire un enfant au catéchisme ou à un sacrement ?','Les familles voient cela directement avec le Père Mickaël. Notez le nom et le téléphone dans le « Carnet des messages », et il les rappellera.'],
 ['k1','Catéchisme','Combien coûte l’inscription ?','Catéchisme : 20 €. Première communion : 50 €. Profession de foi : 20 €.'],
 ['k2','Catéchisme','À partir de quel âge la confirmation ?','À partir de la classe de 5e, et au-delà.'],
 ['k3','Catéchisme','Quels jours et à quelle heure a lieu le catéchisme ?',''],
@@ -279,15 +299,19 @@ const GUIDE=[
 ['p1','Prêtre et visites','Comment rencontrer le prêtre ?','Ouvrez « Rendez-vous ou aide » et notez le jour souhaité. Dites bien que le rendez-vous est provisoire : le prêtre le confirmera.'],
 ['p2','Prêtre et visites','Une personne demande une visite, la communion à domicile ou la bénédiction d’une maison','Cela se voit directement avec le Père Mickaël. Notez le nom et le téléphone dans le « Carnet des messages », et il rappellera la personne.'],
 ['d1','Dons','Comment faire un don à la paroisse ou au Denier de l’Église ?','']];
+const TEINTE={'Baptême':['#1f5fa8','#8fc0f5'],'Certificats':['#6b3fa0','#c9a8f2'],'Mariage':['#a8326b','#f59cc6'],'Funérailles':['#4a5560','#b9c5d0'],'Intentions de messe':['#a51824','#ff8f97'],'Catéchisme':['#2c7440','#8fd6a1'],'Messes et accueil':['#a14a10','#f5b183'],'Prêtre et visites':['#0f6e78','#7fd3dc'],'Dons':['#7a5f00','#e3c65c']};
+const tq=c=>{const[a,b]=TEINTE[c]||['#645657','#bfb0b0'];return`--t:${a};--u:light-dark(${a},${b})`};
+const PRINCIPAL=/^(b1|b3|b9|b10|c1|m1|f1|i1|k0|h1|p1|d1)$/;
+const enForme=t=>esc(t).split('\n').map(l=>/^(Important|Attention|Rappel|Question)\b/.test(l)?`<strong class="alerte">${l}</strong>`:l).join('\n');
 let gCat='',gQ='',gEd=null,gd=[];
 const fiches=()=>{const m=new Map(GUIDE.map(([id,cat,q,r])=>[id,{id,cat,q,r}]));for(const x of gd)m.set(x.id,x);return[...m.values()].filter(x=>!x.sup)};
 function vGuide(){if(gEd)return edGuide();const cats=[...new Set(fiches().map(x=>x.cat))];
- vue.innerHTML=`<div style="max-width:860px"><input id="gq" type="search" placeholder="Que cherchez-vous ? (parrain, prix, horaires…)" aria-label="Chercher dans le guide" value="${esc(gQ)}" style="min-height:62px;font-size:21px"><div class="ch" style="margin-top:14px">${['',...cats].map(c=>`<button data-g="${esc(c)}" class="${gCat===c?'go':''}" aria-pressed="${gCat===c}">${esc(c||'Tout')}</button>`).join('')}</div><ul class="liste" id="gl"></ul><button id="gplus">Ajouter une question</button></div>`;
- $('gq').oninput=e=>{gQ=e.target.value;gCat='';vue.querySelectorAll('[data-g]').forEach(b=>{const o=!b.dataset.g;b.className=o?'go':'';b.setAttribute('aria-pressed',o)});lGuide()};
+ vue.innerHTML=`<div style="max-width:860px"><input id="gq" type="search" placeholder="Que cherchez-vous ? (parrain, prix, horaires…)" aria-label="Chercher dans le guide" value="${esc(gQ)}" style="min-height:62px;font-size:21px"><div class="ch" style="margin-top:14px">${['',...cats].map(c=>`<button data-g="${esc(c)}" class="${gCat===c?'go':''} ${c?'cat':''}" style="${c?tq(c):''}" aria-pressed="${gCat===c}">${esc(c||'Tout')}</button>`).join('')}</div><ul class="liste" id="gl"></ul><button id="gplus">Ajouter une question</button></div>`;
+ $('gq').oninput=e=>{gQ=e.target.value;gCat='';vue.querySelectorAll('[data-g]').forEach(b=>{const o=!b.dataset.g;b.className=o?'go':'cat';b.setAttribute('aria-pressed',o)});lGuide()};
  vue.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gCat=b.dataset.g;gQ='';vGuide()});$('gplus').onclick=()=>{gEd={id:'q'+Date.now().toString(36),cat:gCat,q:'',r:'',neuf:1};vGuide();scrollTo(0,0)};lGuide()}
 function lGuide(){const li=$('gl');if(!li)return;const mots=net(gQ).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(m=>m.length>1&&!/^(de|du|la|le|les|un|une|des|pour|est|quel|quelle|comment|et|en|on)$/.test(m)).map(m=>m.length>4?m.replace(/(es|s|e)$/,''):m),pt=x=>{const q=net(x.q+' '+x.cat),r=net(x.r)+(/€|prix|offrande/.test(x.r+x.q)?' prix tarif cout combien argent payer casuel':'')+(x.cat==='Mariage'?' marier fiances couple epouser':'')+(x.cat==='Funérailles'?' deces enterrement obseques mort':'')+(x.cat==='Catéchisme'?' caté kt inscription':'');let n=0;for(const m of mots){if(q.includes(m))n+=2;else if(net(r).includes(m))n++;else return 0}return n||1};
  const L=fiches().filter(x=>!gCat||x.cat===gCat).map(x=>[pt(x),x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
- li.innerHTML=L.length?L.map(x=>`<li><details${mots.length&&L.length<4?' open':''}><summary style="font-size:19px">${esc(x.q)}</summary><p style="font-size:19px;white-space:pre-line">${x.r?esc(x.r):'<span class="et r">À compléter</span> Demandez au Père Mickaël avant de répondre.'}</p><p class="row" style="margin-top:8px"><span class="et">${esc(x.cat)}</span><button class="lien" data-e="${esc(x.id)}">Corriger cette réponse</button></p></details></li>`).join(''):'<li>Aucune réponse trouvée. Essayez un autre mot, ou notez la question dans le « Carnet des messages ».</li>';
+ li.innerHTML=L.length?L.map(x=>`<li class="gf${PRINCIPAL.test(x.id)?' pr':''}" style="${tq(x.cat)}"><details${mots.length&&L.length<4?' open':''}><summary><i>${/étape (\d)/.exec(x.q)?.[1]||'?'}</i><span>${esc(x.q)}</span></summary><p style="font-size:19px;white-space:pre-line">${x.r?enForme(x.r):'<span class="et r">À compléter</span> Demandez au Père Mickaël avant de répondre.'}</p><p class="row" style="margin-top:8px"><span class="et" style="background:var(--t);color:#fff">${esc(x.cat)}</span><button class="lien" data-e="${esc(x.id)}">Corriger cette réponse</button></p></details></li>`).join(''):'<li>Aucune réponse trouvée. Essayez un autre mot, ou notez la question dans le « Carnet des messages ».</li>';
  li.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{gEd={...fiches().find(x=>x.id===b.dataset.e)};vGuide();scrollTo(0,0)})}
 function edGuide(){const x=gEd,cats=[...new Set(GUIDE.map(g=>g[1]).concat(fiches().map(g=>g.cat)))];
  vue.innerHTML=`<form novalidate><div class="f l"><label for="eq">Question</label><input id="eq" maxlength="160" value="${esc(x.q)}"></div><div class="f l"><label for="ec2">Catégorie</label><select id="ec2">${cats.map(c=>`<option${c===x.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div><div class="f l"><label for="er">Réponse</label><textarea id="er" rows="6" maxlength="1500">${esc(x.r)}</textarea></div><div class="fin"><button class="go big">Enregistrer</button><button type="button" class="big" id="ea">Annuler</button>${x.neuf?'':'<button type="button" class="big" id="es">Supprimer</button>'}</div></form>`;
@@ -388,8 +412,11 @@ function pdfCertificat({v,cree}){const d=page(),f='times',M=105,e=v.sexe==='Une 
  y=Math.max(y+7,232);if(y>248){d.addPage();y=40}
  txt(d,'Certifié conforme au registre',24,y,{f,s:13});txt(d,'À Méru, le '+sansJour(iso(new Date(cree))),186,y,{f,s:13,a:'right'});
  txt(d,'Sceau de la paroisse',24,y+12,{f,s:12,c:G});txt(d,'Père Mickaël Lucero, curé',186,y+12,{f,s:12,a:'right'});return d}
-function pdfHoraires(){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'Horaires des messes');let y=60;for(const m of prochaines()){if(y>244){d.addPage();y=24}txt(d,maj(jour(m.date,false)),18,y,{b:1,s:13});txt(d,hh(m.heure),88,y,{b:1,s:13,c:R});y=txt(d,m.lieu+(m.titre?', '+m.titre:''),112,y,{s:12,w:80})+2.6}
+function pdfHoraires(){const H=choisies();if(!H.length)return;if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'Horaires des messes');let y=60;for(const m of H){if(y>244){d.addPage();y=24}txt(d,maj(jour(m.date,false)),18,y,{b:1,s:13});txt(d,hh(m.heure),88,y,{b:1,s:13,c:R});y=txt(d,m.lieu+(m.titre?', '+m.titre:''),112,y,{s:12,w:80})+2.6}
  y=Math.max(y+4,252);txt(d,sansMesse()+'Le samedi à 18 h 30, la messe est célébrée dans l’un des villages : calendrier sur paroissedemeru.com.\nAccueil paroissial : vendredi et samedi de 10 h à 12 h, hors vacances scolaires.\nFunérailles : 07 52 06 49 16',18,y,{s:11,w:174});sortirPdf(d,'Horaires des messes')}
+function pdfDiocese(){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'Demander un certificat de baptême');let y=txt(d,'Le certificat de baptême se demande au diocèse de Beauvais :',18,64,{s:13})+6;
+ d.setDrawColor(...R);d.setLineWidth(.5);d.rect(18,y-2,174,38);y=txt(d,'Diocèse de Beauvais',26,y+8,{b:1,s:16,c:R})+1.5;y=txt(d,'101 rue de la Madeleine, 60000 Beauvais',26,y,{b:1,s:14})+1.5;txt(d,'Site internet : oise.catholique.fr',26,y,{s:13});
+ y+=26;y=txt(d,'Préparez ces renseignements :',18,y,{b:1,s:13})+3;for(const x of['Vos nom de naissance et prénoms','Votre date et votre lieu de naissance','Les noms et prénoms de vos parents','La date du baptême, même approximative, et l’église','Le motif : mariage, parrain ou marraine, confirmation…','Vos adresse et téléphone']){txt(d,'•',22,y,{b:1,s:14,c:R});y=txt(d,x,28,y,{s:13,w:162})+2.5}sortirPdf(d,'Demander un certificat de bapteme')}
 function pdfDeces(){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'En cas de décès');let y=txt(d,'Nous sommes à vos côtés dans cette épreuve.',18,64,{s:14})+8;DECES.forEach((x,i)=>{txt(d,i+1+'.',18,y,{b:1,s:14,c:R});y=txt(d,x,28,y,{s:14,w:164})+6});y+=8;txt(d,'Équipe des funérailles',18,y,{s:13,c:G});txt(d,'07 52 06 49 16',18,y+12,{b:1,s:28,c:R});sortirPdf(d,'En cas de deces')}
 function pdfCarnet(L){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'Messages pour le Père');let y=60;
  for(const{v,...q}of L){const n=v.msg?d.setFont('helvetica','normal').setFontSize(12).splitTextToSize(W(v.msg),160).length:0;if(y+20+Math.min(n,30)*5.3>283){d.addPage();y=24}
@@ -403,7 +430,7 @@ function pdfFeuille(){if(!window.jspdf)return avis('Connexion internet nécessai
  sortirPdf(d,'Intentions de messe')}
 
 // démarrage
-$('retour').onclick=()=>{gEd=null;gQ=gCat='';S.vue==='form'||S.vue==='fin'?sortir():va({vue:'accueil',v:{},id:null,bureau:0})};
+$('retour').onclick=()=>{hSel=null;gEd=null;gQ=gCat='';S.vue==='form'||S.vue==='fin'?sortir():va({vue:'accueil',v:{},id:null,bureau:0})};
 for(const e of['pointerdown','keydown','scroll'])addEventListener(e,()=>bouge=Date.now(),{passive:true,capture:true});
 setInterval(()=>{const s=(Date.now()-bouge)/1000;if(S.vue!=='accueil'&&s>(S.vue==='fin'?90:S.vue==='bureau'?300:240)){va({vue:'accueil',v:{},id:null,bureau:0})}},5000);
 const h=window.claude?.hot;h?.snapshot?.(()=>['form','fin'].includes(S.vue)?{S}:{});
@@ -414,6 +441,6 @@ h?.ready?h.ready(depart):depart(h?.data);
  const perdu=()=>avis('La liste des demandes n’est plus à jour. Rouvrez la page.');
  db.collection('demandes').onSnapshot(s=>{dem=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>T[x.type]&&x.v);if(onglet==='demandes')liste();if(S.vue==='feuille')vFeuille();if(S.vue==='carnet')vCarnet()},perdu);
  db.collection('guide').onSnapshot(s=>{gd=s.docs.map(x=>({id:x.id,...x.data()}));if(S.vue==='guide'&&!gEd)lGuide()},perdu);
- db.collection('messes').onSnapshot(s=>{ms=s.docs.map(x=>({id:x.id,...x.data()}));if(S.vue==='horaires')vHoraires();if(onglet==='messes')liste()},perdu);})();
+ db.collection('messes').onSnapshot(s=>{ms=s.docs.map(x=>({id:x.id,...x.data()}));if(S.vue==='horaires'&&!hSel)vHoraires();if(onglet==='messes')liste()},perdu);})();
 }
 </script></body></html>
