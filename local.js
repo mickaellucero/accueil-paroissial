@@ -15,6 +15,7 @@ async function save({filename,data}){
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return{status:'saved'}}catch(e){if(e.name==='AbortError')throw{code:'declined'};if(e.name==='InvalidStateError')throw{code:'rate_limited'}}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return{status:'saved'}}
 window.claude={use:async n=>n==='db'?db:n==='downloads'?{save}:null};
+if(navigator.share)window.envoyerTexte=t=>navigator.share({text:t}).catch(()=>{});
 navigator.storage?.persist?.();
 const pied=document.querySelector('#pied .in'),d=document.createElement('div');d.className='row';
 d.innerHTML='<button id="sauve">Copie de sauvegarde</button><button id="reprend">Reprendre une copie</button><input type="file" id="fcopie" accept=".txt" hidden>';pied.append(d);

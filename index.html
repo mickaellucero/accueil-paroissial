@@ -71,8 +71,8 @@ nav{margin-bottom:20px}nav button[aria-pressed=true]{background:var(--red);borde
 <footer class="pied" id="pied"><div class="in row" style="justify-content:space-between"><span class="mut">Accueil : vendredi et samedi, 10 h à 12 h, hors vacances scolaires. Téléphone : 03 44 22 41 53</span></div></footer>
 <div id="avis" role="status" hidden></div>
 <script src="jspdf.umd.min.js"></script>
-<script>window.VERSION="20261222143244"</script>
-<script src="local.js?20261222143244"></script>
+<script>window.VERSION="20261222144312"</script>
+<script src="local.js?20261222144312"></script>
 <script>
 {
 const $=i=>document.getElementById(i),vue=$('vue');
@@ -93,6 +93,7 @@ const IC={
  rdv:'<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/>',
  visite:'<path d="M3 11l9-8 9 8M5 10v11h14V10M12 12v6M9.500 14.500h5"/>',
  recu:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',
+ carnet:'<path d="M7 3h12v18H7zM4 7h3M4 12h3M4 17h3M11 8h5M11 12h5"/>',
  guide:'<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>',
  feuille:'<path d="M5 3h14v18H5zM8 8h.01M11 8h5M8 12h.01M11 12h5M8 16h.01M11 16h5"/>',
  bureau:'<path d="M4 13l3-9h10l3 9v7H4zM4 13h5l1 3h4l1-3h5"/>',
@@ -150,8 +151,12 @@ const T={
   {k:'quoi',l:'La personne souhaite',t:'ch',o:['Une visite à domicile','La communion à domicile','La bénédiction d’une maison','Autre'],r:1,w:1},
   {k:'nom',l:'Nom et prénom',r:1},{k:'pers',l:'Personne à visiter, si différente'},
   {k:'adr',l:'Adresse',t:'zone',r:1,w:1},{k:'date',l:'Jour proposé',t:'date'},{k:'heure',l:'Heure proposée',t:'sel',o:HEURES},...C,{k:'msg',l:'Précisions',t:'zone',w:1}]},
- rdv:{n:'Message ou rendez-vous',s:'Laisser un mot, proposer son aide',doc:'Message à la paroisse',f:[
-  {k:'quoi',l:'La personne souhaite',t:'ch',o:['Être rappelé','Un rendez-vous','Proposer son aide','Laisser un message'],r:1,w:1},
+ mot:{n:'Message pour le Père',s:'',doc:'Message',f:[
+  {k:'objet',l:'C’est pour quoi ?',t:'ch',o:['Rappeler','Rendez-vous','Décès ou malade','Question','Autre'],r:1,w:1},
+  {k:'nom',l:'Nom de la personne',r:1},{k:'tel',l:'Téléphone',t:'tel',r:1},
+  {k:'urg',l:'Est-ce urgent ?',t:'ch',o:['Non','Urgent'],d:'Non',r:1,w:1},{k:'msg',l:'Message',t:'zone',vis:1,w:1}]},
+ rdv:{n:'Rendez-vous ou aide',s:'Fixer un rendez-vous, proposer son aide',doc:'Demande à la paroisse',f:[
+  {k:'quoi',l:'La personne souhaite',t:'ch',o:['Un rendez-vous','Proposer son aide'],r:1,w:1},
   {k:'nom',l:'Nom et prénom',r:1},{k:'date',l:'Jour du rendez-vous',t:'date',r:1,si:v=>v.quoi==='Un rendez-vous'},{k:'heure',l:'Heure',t:'sel',o:HEURES,r:1,si:v=>v.quoi==='Un rendez-vous'},...C,{k:'msg',l:'Message',t:'zone',w:1}]},
  recu:{n:'Reçu de paiement',s:'Baptême, mariage, catéchisme, don',doc:'Reçu',f:[
   {k:'objet',l:'Pour quoi ?',t:'sel',o:[...Object.keys(PAR),'Don à la paroisse','Autre'],r:1},{k:'montant',l:'Montant en euros',t:'nombre',r:1},
@@ -186,10 +191,10 @@ const titreDe=(t,v)=>t==='messe'?v.pour:t==='certificat'?v.nom+' '+v.nomn:t==='m
 // vues
 function va(o){S={...S,...o};conf=null;rendre();scrollTo(0,0)}
 function rendre(){const h=S.vue==='accueil';$('tete').className=h?'':'mini';$('retour').hidden=h;$('pied').hidden=!h;
- $('titre').textContent=h?'Accueil paroissial':S.vue==='bureau'?'Demandes reçues':S.vue==='guide'?'Guide de l’accueil':S.vue==='feuille'?'Feuille du dimanche':S.vue==='horaires'?'Horaires des messes':S.vue==='deces'?'En cas de décès':T[S.type].n;
- ({accueil:vAccueil,form:vForm,fin:vFin,horaires:vHoraires,feuille:vFeuille,guide:vGuide,deces:vDeces,bureau:vBureau})[S.vue]()}
+ $('titre').textContent=h?'Accueil paroissial':S.vue==='bureau'?'Demandes reçues':S.vue==='carnet'?'Carnet des messages':S.vue==='guide'?'Guide de l’accueil':S.vue==='feuille'?'Feuille du dimanche':S.vue==='horaires'?'Horaires des messes':S.vue==='deces'?'En cas de décès':T[S.type].n;
+ ({accueil:vAccueil,form:vForm,fin:vFin,horaires:vHoraires,feuille:vFeuille,guide:vGuide,carnet:vCarnet,deces:vDeces,bureau:vBureau})[S.vue]()}
 const tuile=(k,n,s,c='')=>`<button class="${c}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${esc(n)}<small>${esc(s)}</small></span></button>`;
-function vAccueil(){vue.innerHTML='<div class="tuiles">'+ORDRE.map((k,i)=>tuile(k,T[k].n,T[k].s,i<2?'p':'')).join('')+tuile('horaires','Horaires des messes','Les voir et les imprimer')+tuile('deces','En cas de décès','Fiche pour la famille')+tuile('feuille','Feuille du dimanche','La liste des intentions à imprimer')+tuile('bureau','Demandes reçues','Suivre, corriger, réimprimer')+tuile('guide','Guide de l’accueil','Chercher la réponse à une question')+'</div>';
+function vAccueil(){vue.innerHTML='<div class="tuiles">'+ORDRE.map((k,i)=>tuile(k,T[k].n,T[k].s,i<2?'p':'')).join('')+tuile('horaires','Horaires des messes','Les voir et les imprimer')+tuile('deces','En cas de décès','Fiche pour la famille')+tuile('carnet','Carnet des messages','Noter un appel ou un passage pour le Père','d')+tuile('guide','Guide de l’accueil','Chercher la réponse à une question','d')+tuile('feuille','Feuille du dimanche','La liste des intentions à imprimer','d')+tuile('bureau','Demandes reçues','Suivre, corriger, réimprimer','d')+'</div>';
  vue.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;T[k]?va({vue:'form',type:k,v:{},id:null,cree:0}):va({vue:k})})}
 function champ(f){const v=S.v[f.k]??f.d??'',id='c_'+f.k,rq=f.r?'':' <span class="mut" style="font-weight:400">(facultatif)</span>',c=`class="f${f.w?' l':''}" data-k="${f.k}"`,e=`<span class="err" id="e_${f.k}" hidden></span>`;
  if(f.t==='note')return`<div ${c}><p class="note">${esc(f.l)}</p></div>`;
@@ -217,9 +222,10 @@ function vForm(){const t=T[S.type];
   if(un){const z=fo.querySelector(`[data-k="${un}"]`);z.closest('details')?.setAttribute('open','');z.scrollIntoView({block:'center'});z.querySelector('input,select,textarea').focus({preventScroll:true});return}
   if(S.v.montant)S.v.montant=S.v.montant.replace(',','.');
   enregistrer()}}
-const sortir=()=>S.bureau?va({vue:'bureau',v:{},id:null,bureau:0}):va({vue:'accueil',v:{},id:null,bureau:0});
+const sortir=()=>S.type==='mot'?va({vue:'carnet',type:null,v:{},id:null,bureau:0}):S.bureau?va({vue:'bureau',v:{},id:null,bureau:0}):va({vue:'accueil',v:{},id:null,bureau:0});
 async function enregistrer(){const neuf=!S.id;if(neuf){S.id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);S.cree=Date.now()}
  const o=dem.find(x=>x.id===S.id),d={type:S.type,v:{...S.v},cree:S.cree,fait:o?.fait||false},id=S.id;
+ if(S.type==='mot'){const ok=await ecrire(()=>db.doc('demandes/'+id).set(d));if(ok){avis('Message noté.');sortir()}else if(neuf)S.id=null;return}
  S.garde='cours';va({vue:'fin'});
  try{if(!db)throw 0;await db.doc('demandes/'+id).set(d);S.garde='oui'}catch(e){S.garde='non'}
  if(S.vue==='fin'&&S.id===id)etatGarde()}
@@ -270,7 +276,7 @@ const GUIDE=[
 ['h1','Messes et accueil','Quels sont les horaires des messes ?','Dimanche à 10 h 30 à Méru, église Saint-Lucien. Samedi à 18 h 30 dans l’un des villages, selon le calendrier. Ouvrez « Horaires des messes » pour les dates.'],
 ['h2','Messes et accueil','Quand l’accueil est-il ouvert ?','Vendredi et samedi, de 10 h à 12 h, hors vacances scolaires. Maison paroissiale, 3 impasse du Dr Boignard, Méru. Téléphone : 03 44 22 41 53.'],
 ['h3','Messes et accueil','Quand peut-on se confesser ?',''],
-['p1','Prêtre et visites','Comment rencontrer le prêtre ?','Ouvrez « Message ou rendez-vous » et notez le jour souhaité. Dites bien que le rendez-vous est provisoire : le prêtre le confirmera.'],
+['p1','Prêtre et visites','Comment rencontrer le prêtre ?','Ouvrez « Rendez-vous ou aide » et notez le jour souhaité. Dites bien que le rendez-vous est provisoire : le prêtre le confirmera.'],
 ['p2','Prêtre et visites','Une personne malade souhaite une visite ou la communion','Ouvrez « Visite ou bénédiction » et notez l’adresse et le téléphone.'],
 ['d1','Dons','Comment faire un don à la paroisse ou au Denier de l’Église ?','']];
 let gCat='',gQ='',gEd=null,gd=[];
@@ -281,13 +287,25 @@ function vGuide(){if(gEd)return edGuide();const cats=[...new Set(fiches().map(x=
  vue.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gCat=b.dataset.g;gQ='';vGuide()});$('gplus').onclick=()=>{gEd={id:'q'+Date.now().toString(36),cat:gCat,q:'',r:'',neuf:1};vGuide();scrollTo(0,0)};lGuide()}
 function lGuide(){const li=$('gl');if(!li)return;const mots=net(gQ).replace(/[^a-z0-9 ]/g,' ').split(' ').filter(m=>m.length>1&&!/^(de|du|la|le|les|un|une|des|pour|est|quel|quelle|comment|et|en|on)$/.test(m)).map(m=>m.length>4?m.replace(/(es|s|e)$/,''):m),pt=x=>{const q=net(x.q+' '+x.cat),r=net(x.r)+(/€|prix|offrande/.test(x.r+x.q)?' prix tarif cout combien argent payer casuel':'')+(x.cat==='Mariage'?' marier fiances couple epouser':'')+(x.cat==='Funérailles'?' deces enterrement obseques mort':'')+(x.cat==='Catéchisme'?' caté kt inscription':'');let n=0;for(const m of mots){if(q.includes(m))n+=2;else if(net(r).includes(m))n++;else return 0}return n||1};
  const L=fiches().filter(x=>!gCat||x.cat===gCat).map(x=>[pt(x),x]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
- li.innerHTML=L.length?L.map(x=>`<li><details${mots.length&&L.length<4?' open':''}><summary style="font-size:19px">${esc(x.q)}</summary><p style="font-size:19px;white-space:pre-line">${x.r?esc(x.r):'<span class="et r">À compléter</span> Demandez au Père Mickaël avant de répondre.'}</p><p class="row" style="margin-top:8px"><span class="et">${esc(x.cat)}</span><button class="lien" data-e="${esc(x.id)}">Corriger cette réponse</button></p></details></li>`).join(''):'<li>Aucune réponse trouvée. Essayez un autre mot, ou notez la question dans « Message ou rendez-vous » pour le Père Mickaël.</li>';
+ li.innerHTML=L.length?L.map(x=>`<li><details${mots.length&&L.length<4?' open':''}><summary style="font-size:19px">${esc(x.q)}</summary><p style="font-size:19px;white-space:pre-line">${x.r?esc(x.r):'<span class="et r">À compléter</span> Demandez au Père Mickaël avant de répondre.'}</p><p class="row" style="margin-top:8px"><span class="et">${esc(x.cat)}</span><button class="lien" data-e="${esc(x.id)}">Corriger cette réponse</button></p></details></li>`).join(''):'<li>Aucune réponse trouvée. Essayez un autre mot, ou notez la question dans le « Carnet des messages ».</li>';
  li.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{gEd={...fiches().find(x=>x.id===b.dataset.e)};vGuide();scrollTo(0,0)})}
 function edGuide(){const x=gEd,cats=[...new Set(GUIDE.map(g=>g[1]).concat(fiches().map(g=>g.cat)))];
  vue.innerHTML=`<form novalidate><div class="f l"><label for="eq">Question</label><input id="eq" maxlength="160" value="${esc(x.q)}"></div><div class="f l"><label for="ec2">Catégorie</label><select id="ec2">${cats.map(c=>`<option${c===x.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div><div class="f l"><label for="er">Réponse</label><textarea id="er" rows="6" maxlength="1500">${esc(x.r)}</textarea></div><div class="fin"><button class="go big">Enregistrer</button><button type="button" class="big" id="ea">Annuler</button>${x.neuf?'':'<button type="button" class="big" id="es">Supprimer</button>'}</div></form>`;
  const fini=()=>{gEd=null;vGuide()};vue.querySelector('form').oninput=()=>{x.q=$('eq').value;x.r=$('er').value;x.cat=$('ec2').value};$('ea').onclick=fini;
  if($('es'))$('es').onclick=async()=>{if($('es').textContent!=='Confirmer')return $('es').textContent='Confirmer';if(await ecrire(()=>db.doc('guide/'+x.id).set({cat:x.cat,q:x.q,r:x.r,sup:true})))fini()};
  vue.querySelector('form').onsubmit=async e=>{e.preventDefault();const q=$('eq').value.trim();if(!q)return avis('Écrivez la question.');if(await ecrire(()=>db.doc('guide/'+x.id).set({cat:$('ec2').value,q,r:$('er').value.trim()})))fini()}}
+
+// carnet des messages
+let cQuand='afaire';
+const ceJour=d=>iso(new Date(d.cree))===iso(new Date()),quand=d=>(ceJour(d)?'Aujourd’hui':maj(jour(iso(new Date(d.cree)),false)))+' à '+hh(new Date(d.cree).toTimeString().slice(0,5));
+const mots=()=>dem.filter(d=>d.type==='mot'&&(cQuand==='tous'||(cQuand==='jour'?ceJour(d):!d.fait))).sort((a,b)=>(b.v.urg==='Urgent'&&!b.fait)-(a.v.urg==='Urgent'&&!a.fait)||b.cree-a.cree);
+function vCarnet(){const L=mots();
+ vue.innerHTML=`<div class="ok"><button class="go big" id="cn">Noter un message</button><div class="ch">${[['afaire','À traiter'],['jour','Aujourd’hui'],['tous','Tous']].map(x=>`<button data-c="${x[0]}" class="${cQuand===x[0]?'go':''}" aria-pressed="${cQuand===x[0]}">${x[1]}</button>`).join('')}</div><ul class="liste">${L.length?L.map(d=>`<li class="item"><div><span class="et">${esc(d.v.objet)}</span>${d.v.urg==='Urgent'?'<span class="et r">Urgent</span>':''}${d.fait?'<span class="et">Traité</span>':''}<br><b style="font-size:21px">${esc(d.v.nom)}</b><br><b>${esc(d.v.tel)}</b>${d.v.msg?`<p style="white-space:pre-line">${esc(d.v.msg)}</p>`:''}</div><span class="mut" style="font-size:15px">${esc(quand(d))}</span><div class="row" data-id="${d.id}"><button data-a="fait">${d.fait?'Remettre à traiter':'Traité'}</button><button data-a="corr">Corriger</button><button data-a="sup"${conf===d.id?' class="go"':''}>${conf===d.id?'Confirmer la suppression':'Supprimer'}</button></div></li>`).join(''):'<li class="mut">Aucun message ici.</li>'}</ul>${L.length?`<div class="row"><button id="ci">Imprimer cette liste</button>${window.envoyerTexte?'<button id="ce">Envoyer cette liste au Père</button>':''}</div>`:''}</div>`;
+ $('cn').onclick=()=>va({vue:'form',type:'mot',v:{},id:null,cree:0});vue.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cQuand=b.dataset.c;conf=null;vCarnet()});
+ vue.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const d=dem.find(x=>x.id===b.parentNode.dataset.id),a=b.dataset.a;if(!d)return;
+  if(a==='fait')ecrire(()=>db.doc('demandes/'+d.id).update({fait:!d.fait}));if(a==='corr')va({vue:'form',type:'mot',v:{...d.v},id:d.id,cree:d.cree});
+  if(a==='sup'){if(conf===d.id){conf=null;ecrire(()=>db.doc('demandes/'+d.id).delete())}else{conf=d.id;vCarnet()}}});
+ if(!L.length)return;$('ci').onclick=()=>pdfCarnet(L);if($('ce'))$('ce').onclick=()=>envoyerTexte('Messages de l’accueil\n\n'+L.map(d=>`${d.v.urg==='Urgent'?'URGENT. ':''}${d.v.objet} : ${d.v.nom}, ${d.v.tel}${d.v.msg?'\n'+d.v.msg:''}\n${quand(d)}`).join('\n\n'))}
 
 // feuille du dimanche
 const dimanche=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()+(7-d.getDay())%7);return d};
@@ -317,8 +335,8 @@ const net=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCa
 function liste(){const li=$('li');if(!li||S.vue!=='bureau')return;
  if(onglet==='messes'){li.innerHTML=messes(true).map(m=>`<li class="item"><div><b>${esc(maj(jour(m.date)))} à ${esc(hh(m.heure))}</b><br>${esc(m.lieu)}${m.titre?', '+esc(m.titre):''}${m.annule?' <span class="et r">Pas de messe</span>':''}</div><button data-m="${esc(m.id)}">${m.annule?'Rétablir':'Retirer'}</button></li>`).join('');
   li.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=messes(true).find(x=>x.id===b.dataset.m);ecrire(()=>m.base&&!m.annule?db.doc('messes/'+m.id).set({date:m.date,heure:m.heure,lieu:m.lieu,titre:m.titre||'',annule:true}):db.doc('messes/'+m.id).delete())});return}
- const q=net(cherche),r=dem.filter(d=>(filtre==='tout'||(filtre==='fait'?d.fait:filtre==='regler'?d.v.regle==='À régler':!d.fait))&&(!q||net(Object.values(d.v).join(' ')).includes(q))).sort((a,b)=>b.cree-a.cree);
- li.innerHTML=r.length?r.map(d=>`<li class="item"><div><span class="et">${esc(T[d.type].n)}</span>${d.v.regle==='À régler'?'<span class="et r">À régler</span>':''}${d.fait?'<span class="et">Traitée</span>':''}<br><b>${esc(titreDe(d.type,d.v))}</b><br><span class="mut">${d.type==='messe'?esc(messeDe(d.v))+'<br>Demandée par '+esc(d.v.nom):(d.type==='rdv'||d.type==='visite')&&d.v.date?esc(maj(jour(d.v.date))+(d.v.heure?' à '+d.v.heure:''))+'<br>'+esc(d.v.tel||''):esc(d.v.tel||'')}</span></div><span class="mut" style="font-size:15px">${new Date(d.cree).toLocaleDateString('fr-FR')}</span><details class="l" style="grid-column:1/-1" data-id="${d.id}"${ouverts.has(d.id)?' open':''}><summary>Voir le détail</summary><dl>${lignes(d.type,d.v).map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl></details><div class="row" data-id="${d.id}"><button data-a="imp">Imprimer</button>${agenda(d)}<button data-a="fait">${d.fait?'Remettre à traiter':'Marquer traitée'}</button>${d.v.regle==='À régler'?'<button data-a="paye">Offrande reçue</button>':''}<button data-a="corr">Corriger</button><button data-a="sup"${conf===d.id?' class="go"':''}>${conf===d.id?'Confirmer la suppression':'Supprimer'}</button></div></li>`).join(''):`<li class="mut">${dem.length?'Aucune demande dans cette liste.':!prets?'Connexion en cours…':!db?'L’enregistrement n’est pas disponible ici. Ouvrez cette page dans Claude, avec le compte du Père.':'Aucune demande pour l’instant. Elles apparaîtront ici dès qu’un formulaire sera validé.'}</li>`;
+ const q=net(cherche),r=dem.filter(d=>d.type!=='mot'&&(filtre==='tout'||(filtre==='fait'?d.fait:filtre==='regler'?d.v.regle==='À régler':!d.fait))&&(!q||net(Object.values(d.v).join(' ')).includes(q))).sort((a,b)=>b.cree-a.cree);
+ li.innerHTML=r.length?r.map(d=>`<li class="item"><div><span class="et">${esc(T[d.type].n)}</span>${d.v.regle==='À régler'?'<span class="et r">À régler</span>':''}${d.fait?'<span class="et">Traitée</span>':''}<br><b>${esc(titreDe(d.type,d.v))}</b><br><span class="mut">${d.type==='messe'?esc(messeDe(d.v))+'<br>Demandée par '+esc(d.v.nom):(d.type==='rdv'||d.type==='visite')&&d.v.date?esc(maj(jour(d.v.date))+(d.v.heure?' à '+d.v.heure:''))+'<br>'+esc(d.v.tel||''):esc(d.v.tel||'')}</span></div><span class="mut" style="font-size:15px">${new Date(d.cree).toLocaleDateString('fr-FR')}</span><details class="l" style="grid-column:1/-1" data-id="${d.id}"${ouverts.has(d.id)?' open':''}><summary>Voir le détail</summary><dl>${lignes(d.type,d.v).map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl></details><div class="row" data-id="${d.id}"><button data-a="imp">Imprimer</button>${agenda(d)}<button data-a="fait">${d.fait?'Remettre à traiter':'Marquer traitée'}</button>${d.v.regle==='À régler'?'<button data-a="paye">Offrande reçue</button>':''}<button data-a="corr">Corriger</button><button data-a="sup"${conf===d.id?' class="go"':''}>${conf===d.id?'Confirmer la suppression':'Supprimer'}</button></div></li>`).join(''):`<li class="mut">${dem.some(d=>d.type!=='mot')?'Aucune demande dans cette liste.':!prets?'Connexion en cours…':!db?'L’enregistrement n’est pas disponible ici. Ouvrez cette page dans Claude, avec le compte du Père.':'Aucune demande pour l’instant. Elles apparaîtront ici dès qu’un formulaire sera validé.'}</li>`;
  li.querySelectorAll('details').forEach(x=>x.ontoggle=()=>x.open?ouverts.add(x.dataset.id):ouverts.delete(x.dataset.id));
  li.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const d=dem.find(x=>x.id===b.parentNode.dataset.id),ref=()=>db.doc('demandes/'+d.id),a=b.dataset.a;if(!d)return;
   if(a==='imp')imprimer(d);if(a==='fait')ecrire(()=>ref().update({fait:!d.fait}));if(a==='paye')ecrire(()=>ref().update({v:{regle:'Espèces'}})).then(o=>o&&avis('Notée en espèces. Utilisez « Corriger » pour un chèque ou une carte.'));
@@ -371,6 +389,10 @@ function pdfCertificat({v,cree}){const d=page(),f='times',M=105,e=v.sexe==='Une 
 function pdfHoraires(){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'Horaires des messes');let y=60;for(const m of prochaines()){if(y>244){d.addPage();y=24}txt(d,maj(jour(m.date,false)),18,y,{b:1,s:13});txt(d,hh(m.heure),88,y,{b:1,s:13,c:R});y=txt(d,m.lieu+(m.titre?', '+m.titre:''),112,y,{s:12,w:80})+2.6}
  y=Math.max(y+4,252);txt(d,sansMesse()+'Le samedi à 18 h 30, la messe est célébrée dans l’un des villages : calendrier sur paroissedemeru.com.\nAccueil paroissial : vendredi et samedi de 10 h à 12 h, hors vacances scolaires.\nFunérailles : 07 52 06 49 16',18,y,{s:11,w:174});sortirPdf(d,'Horaires des messes')}
 function pdfDeces(){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'En cas de décès');let y=txt(d,'Nous sommes à vos côtés dans cette épreuve.',18,64,{s:14})+8;DECES.forEach((x,i)=>{txt(d,i+1+'.',18,y,{b:1,s:14,c:R});y=txt(d,x,28,y,{s:14,w:164})+6});y+=8;txt(d,'Équipe des funérailles',18,y,{s:13,c:G});txt(d,'07 52 06 49 16',18,y+12,{b:1,s:28,c:R});sortirPdf(d,'En cas de deces')}
+function pdfCarnet(L){if(!window.jspdf)return avis('Connexion internet nécessaire.');const d=page();tete(d,'Messages pour le Père');let y=60;
+ for(const{v,...q}of L){const n=v.msg?d.setFont('helvetica','normal').setFontSize(12).splitTextToSize(W(v.msg),160).length:0;if(y+20+Math.min(n,30)*5.3>283){d.addPage();y=24}
+  d.setDrawColor(150);d.rect(18,y-4,4.5,4.5);txt(d,v.nom,28,y,{b:1,s:14,w:90});txt(d,v.tel,192,y,{b:1,s:14,a:'right',w:70});y+=6;y=txt(d,(v.urg==='Urgent'?'URGENT, ':'')+v.objet+'. '+quand(q),28,y,{s:10,c:v.urg==='Urgent'?R:G,w:160})+1;if(v.msg)y=txt(d,v.msg,28,y+1,{s:12,w:160});y+=6}
+ sortirPdf(d,'Messages de l accueil')}
 function pdfFeuille(){if(!window.jspdf)return avis('Connexion internet nécessaire.');const G=intentions();if(!G.length)return;
  const d=page();tete(d,'Intentions de messe');let y=60;const saut=h=>{if(y+h>283){d.addPage();y=24}};
  for(const L of G){saut(34);y=txt(d,enTete(L[0]),18,y,{b:1,s:15,c:R,w:174})+3;
@@ -388,7 +410,7 @@ h?.ready?h.ready(depart):depart(h?.data);
 (async()=>{if(!window.claude?.use){prets=true;return}
  claude.use('downloads').then(x=>dl=x);db=await claude.use('db');prets=true;if(S.vue==='bureau')liste();if(!db)return;
  const perdu=()=>avis('La liste des demandes n’est plus à jour. Rouvrez la page.');
- db.collection('demandes').onSnapshot(s=>{dem=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>T[x.type]&&x.v);if(onglet==='demandes')liste();if(S.vue==='feuille')vFeuille()},perdu);
+ db.collection('demandes').onSnapshot(s=>{dem=s.docs.map(x=>({id:x.id,...x.data()})).filter(x=>T[x.type]&&x.v);if(onglet==='demandes')liste();if(S.vue==='feuille')vFeuille();if(S.vue==='carnet')vCarnet()},perdu);
  db.collection('guide').onSnapshot(s=>{gd=s.docs.map(x=>({id:x.id,...x.data()}));if(S.vue==='guide'&&!gEd)lGuide()},perdu);
  db.collection('messes').onSnapshot(s=>{ms=s.docs.map(x=>({id:x.id,...x.data()}));if(S.vue==='horaires')vHoraires();if(onglet==='messes')liste()},perdu);})();
 }
