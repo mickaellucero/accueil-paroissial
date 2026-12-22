@@ -71,8 +71,8 @@ nav{margin-bottom:20px}nav button[aria-pressed=true]{background:var(--red);borde
 <footer class="pied" id="pied"><div class="in row" style="justify-content:space-between"><span class="mut">Accueil : vendredi et samedi, 10 h à 12 h, hors vacances scolaires. Téléphone : 03 44 22 41 53</span></div></footer>
 <div id="avis" role="status" hidden></div>
 <script src="jspdf.umd.min.js"></script>
-<script>window.VERSION="20261222144312"</script>
-<script src="local.js?20261222144312"></script>
+<script>window.VERSION="20261222152629"</script>
+<script src="local.js?20261222152629"></script>
 <script>
 {
 const $=i=>document.getElementById(i),vue=$('vue');
@@ -161,7 +161,7 @@ const T={
  recu:{n:'Reçu de paiement',s:'Baptême, mariage, catéchisme, don',doc:'Reçu',f:[
   {k:'objet',l:'Pour quoi ?',t:'sel',o:[...Object.keys(PAR),'Don à la paroisse','Autre'],r:1},{k:'montant',l:'Montant en euros',t:'nombre',r:1},
   {k:'nom',l:'Reçu de (nom et prénom)',r:1,w:1},{k:'regle',l:'Règlement',t:'ch',o:['Espèces','Chèque','Carte'],r:1,w:1},{k:'msg',l:'Précision'}]}};
-const ORDRE=['messe','certificat','kt','visite','rdv','recu'];
+const ORDRE=['messe','certificat','kt','rdv','recu'];
 
 // état
 let S={vue:'accueil',type:null,v:{},id:null,cree:0},db=null,dl=null,prets=false,dem=[],ms=[],onglet='demandes',filtre='afaire',cherche='',ouverts=new Set(),conf=null,tAvis,bouge=Date.now();
@@ -194,7 +194,7 @@ function rendre(){const h=S.vue==='accueil';$('tete').className=h?'':'mini';$('r
  $('titre').textContent=h?'Accueil paroissial':S.vue==='bureau'?'Demandes reçues':S.vue==='carnet'?'Carnet des messages':S.vue==='guide'?'Guide de l’accueil':S.vue==='feuille'?'Feuille du dimanche':S.vue==='horaires'?'Horaires des messes':S.vue==='deces'?'En cas de décès':T[S.type].n;
  ({accueil:vAccueil,form:vForm,fin:vFin,horaires:vHoraires,feuille:vFeuille,guide:vGuide,carnet:vCarnet,deces:vDeces,bureau:vBureau})[S.vue]()}
 const tuile=(k,n,s,c='')=>`<button class="${c}" data-t="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${esc(n)}<small>${esc(s)}</small></span></button>`;
-function vAccueil(){vue.innerHTML='<div class="tuiles">'+ORDRE.map((k,i)=>tuile(k,T[k].n,T[k].s,i<2?'p':'')).join('')+tuile('horaires','Horaires des messes','Les voir et les imprimer')+tuile('deces','En cas de décès','Fiche pour la famille')+tuile('carnet','Carnet des messages','Noter un appel ou un passage pour le Père','d')+tuile('guide','Guide de l’accueil','Chercher la réponse à une question','d')+tuile('feuille','Feuille du dimanche','La liste des intentions à imprimer','d')+tuile('bureau','Demandes reçues','Suivre, corriger, réimprimer','d')+'</div>';
+function vAccueil(){vue.innerHTML='<div class="tuiles">'+ORDRE.map((k,i)=>tuile(k,T[k].n,T[k].s,i<2?'p':i<4?'d':'')).join('')+tuile('horaires','Horaires des messes','Les voir et les imprimer')+tuile('deces','En cas de décès','Fiche pour la famille')+tuile('carnet','Carnet des messages','Noter un appel ou un passage pour le Père','d')+tuile('guide','Guide de l’accueil','Chercher la réponse à une question','d')+tuile('feuille','Feuille du dimanche','La liste des intentions à imprimer','d')+tuile('bureau','Demandes reçues','Suivre, corriger, réimprimer','d')+'</div>';
  vue.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;T[k]?va({vue:'form',type:k,v:{},id:null,cree:0}):va({vue:k})})}
 function champ(f){const v=S.v[f.k]??f.d??'',id='c_'+f.k,rq=f.r?'':' <span class="mut" style="font-weight:400">(facultatif)</span>',c=`class="f${f.w?' l':''}" data-k="${f.k}"`,e=`<span class="err" id="e_${f.k}" hidden></span>`;
  if(f.t==='note')return`<div ${c}><p class="note">${esc(f.l)}</p></div>`;
@@ -277,7 +277,7 @@ const GUIDE=[
 ['h2','Messes et accueil','Quand l’accueil est-il ouvert ?','Vendredi et samedi, de 10 h à 12 h, hors vacances scolaires. Maison paroissiale, 3 impasse du Dr Boignard, Méru. Téléphone : 03 44 22 41 53.'],
 ['h3','Messes et accueil','Quand peut-on se confesser ?',''],
 ['p1','Prêtre et visites','Comment rencontrer le prêtre ?','Ouvrez « Rendez-vous ou aide » et notez le jour souhaité. Dites bien que le rendez-vous est provisoire : le prêtre le confirmera.'],
-['p2','Prêtre et visites','Une personne malade souhaite une visite ou la communion','Ouvrez « Visite ou bénédiction » et notez l’adresse et le téléphone.'],
+['p2','Prêtre et visites','Une personne demande une visite, la communion à domicile ou la bénédiction d’une maison','Cela se voit directement avec le Père Mickaël. Notez le nom et le téléphone dans le « Carnet des messages », et il rappellera la personne.'],
 ['d1','Dons','Comment faire un don à la paroisse ou au Denier de l’Église ?','']];
 let gCat='',gQ='',gEd=null,gd=[];
 const fiches=()=>{const m=new Map(GUIDE.map(([id,cat,q,r])=>[id,{id,cat,q,r}]));for(const x of gd)m.set(x.id,x);return[...m.values()].filter(x=>!x.sup)};
@@ -327,8 +327,8 @@ function vBureau(){
   $('pan').querySelector('form').onsubmit=async e=>{e.preventDefault();const date=$('md').value,heure=$('mh').value;if(!date||!heure)return avis('Indiquez la date et l’heure.');if(date<iso(new Date()))return avis('Cette date est passée.');
    const lieu=$('ml').value;let id=date+'_'+heure.replace(':','-');const oc=messes(true).find(x=>x.id===id);if(oc&&oc.lieu!==lieu&&!oc.annule)id+='_'+CLOCHERS.indexOf(lieu);
    if(await ecrire(()=>db.doc('messes/'+id).set({date,heure,lieu,titre:$('mt').value.trim()}))){avis('Messe ajoutée.');$('mt').value='';$('md').value=''}}}
- else{$('pan').innerHTML=`<div class="row"><select id="fl" aria-label="Afficher" style="width:auto;flex:1 1 180px">${[['afaire','À traiter'],['regler','Offrandes à régler'],['fait','Traitées'],['tout','Toutes']].map(x=>`<option value="${x[0]}"${filtre===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select><input id="ch" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom" value="${esc(cherche)}" style="width:auto;flex:2 1 220px"></div><ul class="liste" id="li"></ul>`;
-  $('fl').onchange=e=>{filtre=e.target.value;liste()};$('ch').oninput=e=>{cherche=e.target.value;liste()};}
+ else{$('pan').innerHTML=`<div class="row"><select id="fl" aria-label="Afficher" style="width:auto;flex:1 1 180px">${[['afaire','À traiter'],['regler','Offrandes à régler'],['fait','Traitées'],['tout','Toutes']].map(x=>`<option value="${x[0]}"${filtre===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select><input id="ch" type="search" placeholder="Chercher un nom" aria-label="Chercher un nom" value="${esc(cherche)}" style="width:auto;flex:2 1 220px"></div><ul class="liste" id="li"></ul><button id="vide" hidden></button>`;
+  $('fl').onchange=e=>{filtre=e.target.value;conf=null;liste()};$('ch').oninput=e=>{cherche=e.target.value;liste()};}
  liste()}
 async function ecrire(f){try{if(!db)throw 0;await f();return true}catch(e){avis('Le changement n’a pas pu être enregistré. Vérifiez la connexion et recommencez.');return false}}
 const net=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -336,6 +336,8 @@ function liste(){const li=$('li');if(!li||S.vue!=='bureau')return;
  if(onglet==='messes'){li.innerHTML=messes(true).map(m=>`<li class="item"><div><b>${esc(maj(jour(m.date)))} à ${esc(hh(m.heure))}</b><br>${esc(m.lieu)}${m.titre?', '+esc(m.titre):''}${m.annule?' <span class="et r">Pas de messe</span>':''}</div><button data-m="${esc(m.id)}">${m.annule?'Rétablir':'Retirer'}</button></li>`).join('');
   li.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=messes(true).find(x=>x.id===b.dataset.m);ecrire(()=>m.base&&!m.annule?db.doc('messes/'+m.id).set({date:m.date,heure:m.heure,lieu:m.lieu,titre:m.titre||'',annule:true}):db.doc('messes/'+m.id).delete())});return}
  const q=net(cherche),r=dem.filter(d=>d.type!=='mot'&&(filtre==='tout'||(filtre==='fait'?d.fait:filtre==='regler'?d.v.regle==='À régler':!d.fait))&&(!q||net(Object.values(d.v).join(' ')).includes(q))).sort((a,b)=>b.cree-a.cree);
+ const vd=$('vide');vd.hidden=!r.length||!/^(fait|tout)$/.test(filtre);vd.className=conf==='vide'?'go':'';vd.textContent=conf==='vide'?`Confirmer : effacer définitivement ${r.length} demande${r.length>1?'s':''}`:`Effacer toute cette liste (${r.length})`;
+ vd.onclick=async()=>{if(conf!=='vide'){conf='vide';return liste()}conf=null;const ids=r.map(d=>d.id);for(const id of ids)if(!await ecrire(()=>db.doc('demandes/'+id).delete()))return;avis('Liste effacée.')};
  li.innerHTML=r.length?r.map(d=>`<li class="item"><div><span class="et">${esc(T[d.type].n)}</span>${d.v.regle==='À régler'?'<span class="et r">À régler</span>':''}${d.fait?'<span class="et">Traitée</span>':''}<br><b>${esc(titreDe(d.type,d.v))}</b><br><span class="mut">${d.type==='messe'?esc(messeDe(d.v))+'<br>Demandée par '+esc(d.v.nom):(d.type==='rdv'||d.type==='visite')&&d.v.date?esc(maj(jour(d.v.date))+(d.v.heure?' à '+d.v.heure:''))+'<br>'+esc(d.v.tel||''):esc(d.v.tel||'')}</span></div><span class="mut" style="font-size:15px">${new Date(d.cree).toLocaleDateString('fr-FR')}</span><details class="l" style="grid-column:1/-1" data-id="${d.id}"${ouverts.has(d.id)?' open':''}><summary>Voir le détail</summary><dl>${lignes(d.type,d.v).map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl></details><div class="row" data-id="${d.id}"><button data-a="imp">Imprimer</button>${agenda(d)}<button data-a="fait">${d.fait?'Remettre à traiter':'Marquer traitée'}</button>${d.v.regle==='À régler'?'<button data-a="paye">Offrande reçue</button>':''}<button data-a="corr">Corriger</button><button data-a="sup"${conf===d.id?' class="go"':''}>${conf===d.id?'Confirmer la suppression':'Supprimer'}</button></div></li>`).join(''):`<li class="mut">${dem.some(d=>d.type!=='mot')?'Aucune demande dans cette liste.':!prets?'Connexion en cours…':!db?'L’enregistrement n’est pas disponible ici. Ouvrez cette page dans Claude, avec le compte du Père.':'Aucune demande pour l’instant. Elles apparaîtront ici dès qu’un formulaire sera validé.'}</li>`;
  li.querySelectorAll('details').forEach(x=>x.ontoggle=()=>x.open?ouverts.add(x.dataset.id):ouverts.delete(x.dataset.id));
  li.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const d=dem.find(x=>x.id===b.parentNode.dataset.id),ref=()=>db.doc('demandes/'+d.id),a=b.dataset.a;if(!d)return;
