@@ -25,6 +25,7 @@ document.getElementById('reprend').onclick=()=>document.getElementById('fcopie')
 document.getElementById('fcopie').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.accueil!==1)throw 0;let n=0;for(const[k,v]of Object.entries(j.donnees))if(/^(demandes|messes|guide)\/[\w-]+$/.test(k)&&lit(k)===undefined){ecrit(k,v);n++}dire(n+' élément(s) repris. Rien n’a été remplacé.')}catch(x){dire('Ce fichier n’est pas une sauvegarde de l’accueil.')}};
 // Mise à jour automatique, seulement quand l'écran de départ est affiché
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-const voir=async()=>{if(document.hidden||!document.getElementById('retour').hidden)return;try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==window.VERSION&&sessionStorage.essai!==v){sessionStorage.essai=v;location.reload()}}catch(e){}};
-document.addEventListener('visibilitychange',voir);setInterval(voir,3e5);
+const voir=async()=>{if(document.hidden||!document.getElementById('retour').hidden)return;try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(v&&v!==window.VERSION&&Date.now()-(+sessionStorage.essai||0)>6e4){sessionStorage.essai=Date.now();location.reload()}}catch(e){}};
+document.addEventListener('visibilitychange',voir);setInterval(voir,6e4);setTimeout(voir,3000);
+const V=window.VERSION||'',num=document.createElement('span');num.className='mut';num.textContent='Version du '+V.slice(6,8)+'/'+V.slice(4,6)+' à '+(+V.slice(8,10))+' h '+V.slice(10,12);d.append(num);
 }
