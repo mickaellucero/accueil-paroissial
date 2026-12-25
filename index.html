@@ -95,8 +95,8 @@ nav{margin-bottom:20px}nav button[aria-pressed=true]{background:var(--red);borde
 <div id="avis" role="status" hidden></div>
 <div id="veille" hidden></div>
 <script src="jspdf.umd.min.js"></script>
-<script>window.VERSION="20261225095814"</script>
-<script src="local.js?20261225095814"></script>
+<script>window.VERSION="20261225095939"</script>
+<script src="local.js?20261225095939"></script>
 <script>
 {
 const $=i=>document.getElementById(i),vue=$('vue');
@@ -457,7 +457,7 @@ const VEILLE=120,TOUR=14,INSCR=[['Baptême','Demander le baptême','Pour votre e
 const VAC=[['de Noël','2026-12-19','2027-01-04'],['d’hiver','2027-02-20','2027-03-08'],['de printemps','2027-04-17','2027-05-03'],['de l’Ascension','2027-05-07','2027-05-08'],['d’été','2027-07-03','2027-09-02'],['de la Toussaint','2027-10-23','2027-11-08'],['de Noël','2027-12-18','2028-01-03'],['d’hiver','2028-02-05','2028-02-21'],['de printemps','2028-04-08','2028-04-24'],['de l’Ascension','2028-05-25','2028-05-29'],['d’été','2028-07-04','2028-09-01']];
 let vG=null,vGliss=false,vOn=false,vN=0,vT=0,vCle='',verrou=null;
 // Allumé le matin seulement : ensuite le verrou est rendu et l'iPad s'éteint par son verrouillage automatique
-const MATIN=[420,780];// minutes : 7 h à 13 h
+const MATIN=[420,720];// minutes : 7 h à 12 h
 let vMain=0;// veille demandée à la main : visible 5 minutes, même l'après-midi
 const eveil=async()=>{if(!navigator.wakeLock)return;if(nuit()){verrou?.release().catch(()=>{});return}if(verrou||document.hidden)return;try{verrou=await navigator.wakeLock.request('screen');verrou.addEventListener('release',()=>verrou=null)}catch(e){}};
 const nuit=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m<MATIN[0]||m>=MATIN[1]};
