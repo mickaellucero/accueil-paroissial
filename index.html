@@ -95,8 +95,8 @@ nav{margin-bottom:20px}nav button[aria-pressed=true]{background:var(--red);borde
 <div id="avis" role="status" hidden></div>
 <div id="veille" hidden></div>
 <script src="jspdf.umd.min.js"></script>
-<script>window.VERSION="20261225094714"</script>
-<script src="local.js?20261225094714"></script>
+<script>window.VERSION="20261225095506"</script>
+<script src="local.js?20261225095506"></script>
 <script>
 {
 const $=i=>document.getElementById(i),vue=$('vue');
@@ -456,9 +456,11 @@ const VEILLE=120,TOUR=14,INSCR=[['Baptême','Demander le baptême','Pour votre e
 // Vacances scolaires zone B : [nom, premier jour, jour de reprise]
 const VAC=[['de Noël','2026-12-19','2027-01-04'],['d’hiver','2027-02-20','2027-03-08'],['de printemps','2027-04-17','2027-05-03'],['de l’Ascension','2027-05-07','2027-05-08'],['d’été','2027-07-03','2027-09-02'],['de la Toussaint','2027-10-23','2027-11-08'],['de Noël','2027-12-18','2028-01-03'],['d’hiver','2028-02-05','2028-02-21'],['de printemps','2028-04-08','2028-04-24'],['de l’Ascension','2028-05-25','2028-05-29'],['d’été','2028-07-04','2028-09-01']];
 let vG=null,vGliss=false,vOn=false,vN=0,vT=0,vCle='',verrou=null;
-// Garde l'iPad allumé quand il le permet
-const eveil=async()=>{if(verrou||document.hidden||!navigator.wakeLock)return;try{verrou=await navigator.wakeLock.request('screen');verrou.addEventListener('release',()=>verrou=null)}catch(e){}};
-const nuit=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=1350||m<360};
+// Allumé le matin seulement : ensuite le verrou est rendu et l'iPad s'éteint par son verrouillage automatique
+const MATIN=[480,780];// minutes : 8 h à 13 h
+let vMain=0;// veille demandée à la main : visible 5 minutes, même l'après-midi
+const eveil=async()=>{if(!navigator.wakeLock)return;if(nuit()){verrou?.release().catch(()=>{});return}if(verrou||document.hidden)return;try{verrou=await navigator.wakeLock.request('screen');verrou.addEventListener('release',()=>verrou=null)}catch(e){}};
+const nuit=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m<MATIN[0]||m>=MATIN[1]};
 function reprise(){const d=new Date();for(let i=0;i<90;i++){const s=iso(d);if((d.getDay()===5||d.getDay()===6)&&!VAC.some(v=>s>=v[1]&&s<v[2])&&!(i===0&&new Date().getHours()>=12))return s;d.setDate(d.getDate()+1)}return''}
 function veille(){const n=new Date(),auj=iso(n),hm=p2(n.getHours())+':'+p2(n.getMinutes()),M=messes().filter(m=>m.date>auj||m.heure>=hm).slice(0,6),vac=VAC.find(v=>auj>=v[1]&&auj<v[2]),rep=reprise();
  const c=JSON.stringify([auj,M,rep,n.getHours()>=12]),e=$('veille');
@@ -466,7 +468,7 @@ function veille(){const n=new Date(),auj=iso(n),hm=p2(n.getHours())+':'+p2(n.get
   const dem=new Date(n);dem.setDate(dem.getDate()+1);
   const quand=d=>d===auj?'Aujourd’hui':d===iso(dem)?'Demain, '+jour(d,false):maj(jour(d,false));
   e.innerHTML=`<section class="vh"><div class="vt"><img alt="" src="${$('logo').src}"><div><b>Paroisse Saint-Martin de Méru les Sablons</b><span>${esc(maj(jour(auj)))}</span></div><time id="vh"></time></div><h2>Prochaines messes</h2><ul>${M.map(m=>`<li><b>${esc(quand(m.date))}</b><b>${esc(hh(m.heure))}</b><span>${esc(m.lieu)}${m.titre?', '+esc(m.titre):''}</span></li>`).join('')}</ul></section><section class="vd"><div class="vp"><h3>${vac?'L’accueil est fermé pendant les vacances '+vac[0]:'L’accueil est ouvert le vendredi et le samedi'}</h3>${vac?(rep?`<p>Réouverture le <b>${esc(jour(rep,false))}</b>, de 10 h à 12 h.</p>`:''):'<dl><dt>Vendredi</dt><dd>10 h à 12 h</dd><dt>Samedi</dt><dd>10 h à 12 h</dd></dl><p>Fermé pendant les vacances scolaires.</p>'}<p>3 impasse du Dr Boignard, Méru<br>Téléphone : <b>03 44 22 41 53</b></p></div>${INSCR.map(x=>`<div class="vp q"><span class="e">${x[0]}</span><h3>${x[1]}</h3><p>${x[2]}</p>${x[3]}<p><b>Scannez avec votre téléphone</b></p></div>`).join('')}<div class="vb">${'<i></i>'.repeat(INSCR.length+1)}<br>Glissez pour changer de page, touchez pour revenir</div></section>`}
- $('vh').textContent=n.getHours()+' h '+p2(n.getMinutes());e.classList.toggle('nuit',nuit());
+ $('vh').textContent=n.getHours()+' h '+p2(n.getMinutes());e.classList.toggle('nuit',nuit()&&Date.now()>vMain);
  const P=[...e.querySelectorAll('.vp')],k=vN%P.length;P.forEach((x,i)=>{const o=i===k;x.classList.toggle('on',o);if(!vG)x.style.transform=o?'':`translateX(${(i-k+P.length)%P.length<=P.length/2?60:-60}%)`});e.querySelectorAll('.vb i').forEach((x,i)=>x.classList.toggle('on',i===k))}
 function ouvreVeille(){vOn=true;vN=vT=0;vG=null;veille();$('veille').hidden=false;eveil()}
 function finVeille(){vOn=false;$('veille').hidden=true;bouge=Date.now()}
@@ -475,8 +477,8 @@ function finVeille(){vOn=false;$('veille').hidden=true;bouge=Date.now()}
 e.onpointerdown=x=>{vG={x:x.clientX,y:x.clientY};vGliss=false};
 e.onpointermove=x=>{if(!vG)return;const d=x.clientX-vG.x,a=e.querySelector('.vp.on');if(Math.hypot(d,x.clientY-vG.y)>12)vGliss=true;if(vGliss&&a){a.style.transition='none';a.style.transform=`translateX(${d}px)`}};
 e.onpointerup=fin;e.onpointercancel=fin;}
-$('mveille').onclick=ouvreVeille;addEventListener('keydown',()=>{if(vOn)finVeille()});addEventListener('click',eveil);document.addEventListener('visibilitychange',eveil);
-setInterval(()=>{if(vOn){if(!vG&&++vT>=TOUR){vT=0;vN++}veille()}else if(S.vue==='accueil'&&(Date.now()-bouge)/1000>VEILLE)ouvreVeille()},1000);
+$('mveille').onclick=()=>{vMain=Date.now()+3e5;ouvreVeille()};addEventListener('keydown',()=>{if(vOn)finVeille()});addEventListener('click',eveil);document.addEventListener('visibilitychange',eveil);
+setInterval(()=>{if(nuit()?verrou:!verrou)eveil();if(vOn){if(!vG&&++vT>=TOUR){vT=0;vN++}veille()}else if(S.vue==='accueil'&&(Date.now()-bouge)/1000>VEILLE)ouvreVeille()},1000);
 
 // démarrage
 $('retour').onclick=()=>{hSel=null;gEd=null;gQ=gCat='';S.vue==='form'||S.vue==='fin'?sortir():va({vue:'accueil',v:{},id:null,bureau:0})};
