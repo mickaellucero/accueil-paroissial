@@ -1,4 +1,4 @@
-const C='accueil',F=['./','local.js?20261222152921','jspdf.umd.min.js','manifest.json','icone-180.png'];
+const C='accueil',F=['./','local.js?20261225093634','jspdf.umd.min.js','manifest.json','icone-180.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.txt'))return;
